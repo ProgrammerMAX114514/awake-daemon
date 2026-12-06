@@ -15,7 +15,7 @@ Instructions for AI coding agents working in this repository. `CONTRIBUTING.md` 
 | `utils/` | Build scripts, test scripts, `devtool.py` |
 | `docs/` | Review workflow, release checklist |
 
-Three build targets: `awake_common` (static library), `awake` (`awake.exe`), `awake.daemon` (`awake.daemon.exe`). Both executables link the static C runtime, so the output in `build/Release/` is portable.
+Four build targets: `awake_common` (static library), `awake` (`awake.exe`), `awake.daemon` (`awake.daemon.exe`) and `awake_tests` (unit tests, built unless `AWAKE_BUILD_TESTS=OFF`). Both executables link the static C runtime, so the output in `build/Release/` is portable.
 
 ## Build and verify
 
@@ -29,7 +29,7 @@ Three build targets: `awake_common` (static library), `awake` (`awake.exe`), `aw
 | `python utils\devtool.py sign --base main` | Every commit on the branch must carry a GPG signature. |
 | `python utils\devtool.py commit <paths> -F <msg> --push` | Stage, signed commit, signature check and push in one step. |
 
-`python utils\devtool.py --help` lists the rest (`docs`, `sync`, `branches`, `reviews`, `gpg`). Prefer these over hand-assembled `git` and `gh` pipelines: each one exists because the manual version was typed wrongly at least once.
+`python utils\devtool.py --help` lists the other six (`docs`, `sync`, `branches`, `reviews`, `gpg`, `selftest`). Prefer these over hand-assembled `git` and `gh` pipelines: each one exists because the manual version was typed wrongly at least once.
 
 ## Rules that are enforced or have bitten before
 
@@ -39,7 +39,7 @@ Three build targets: `awake_common` (static library), `awake` (`awake.exe`), `aw
 
 **The power thread owns `SetThreadExecutionState`.** `ES_CONTINUOUS` is per-thread state, so every call must happen on the same thread, which is why the calls are confined to `daemon/src/power.cpp`. Calling it from a request handler silently breaks the keep-awake state.
 
-**All text is ASCII.** Source, scripts and documentation must contain ASCII only; `README.zh.md` is the single exception. `devtool.py hygiene` checks the git index rather than the working tree, because this repository is developed on a machine with `core.autocrlf=true`, where the working copy is CRLF while the index is LF.
+**All text is ASCII.** Source, scripts and documentation must contain ASCII only. The check exempts `README.zh.md`, the local workspace directories (`.workbuddy/`, `.zcode/`), and the single language-switcher line in `README.md` that names the Chinese edition. `devtool.py hygiene` checks the git index rather than the working tree, because this repository is developed on a machine with `core.autocrlf=true`, where the working copy is CRLF while the index is LF.
 
 **Markdown is one physical line per paragraph.** Do not hard-wrap prose; fenced blocks, tables and directory trees are exempt.
 
@@ -70,6 +70,7 @@ Three build targets: `awake_common` (static library), `awake` (`awake.exe`), `aw
 
 | Question | File |
 |---|---|
+| How an agent should work in this repository | `AGENTS.md` (this file) |
 | How to contribute, what is promised to stay compatible | `CONTRIBUTING.md` |
 | How a pull request is reviewed | `docs/review-workflow.md` |
 | How a release is cut | `docs/release-checklist.md` |
